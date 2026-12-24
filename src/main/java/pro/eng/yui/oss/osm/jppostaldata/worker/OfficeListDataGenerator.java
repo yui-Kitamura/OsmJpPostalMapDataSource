@@ -39,6 +39,14 @@ public class OfficeListDataGenerator extends AbstDataGenerator {
             officeList = mapper.createArrayNode();
         }
 
+        updateOffices(officeList, results);
+
+        // 保存
+        simplifiedWriter.writeValue(officeListPath.toFile(), officeList);
+        System.out.println("officeList.jsonを更新しました: " + officeListPath.toAbsolutePath());
+    }
+
+    void updateOffices(ArrayNode officeList, Collection<Result> results) {
         for (Result r : results) {
             final String prefCode = String.format("%02d", r.getPrefCode());
             final String resultTimestampCode;
@@ -66,9 +74,7 @@ public class OfficeListDataGenerator extends AbstDataGenerator {
                         if (name != null && !name.isEmpty()) {
                             ObjectNode office = mapper.createObjectNode();
                             office.put("name", name);
-                            if (kana != null && !kana.isEmpty()) {
-                            office.put("kana", kana);
-                            }
+                            setKana(office, kana);
                             office.put("is_in", resultTimestampCode);
                             office.put("poiType", poi.getType());
                             office.put("poiId", poi.getId());
@@ -78,9 +84,27 @@ public class OfficeListDataGenerator extends AbstDataGenerator {
                 }
             }
         }
+    }
 
-        // 保存
-        simplifiedWriter.writeValue(officeListPath.toFile(), officeList);
-        System.out.println("officeList.jsonを更新しました: " + officeListPath.toAbsolutePath());
+    private static void setKana(ObjectNode office, String kana) {
+        if (kana == null) return;
+        String normalized = kana.replace(" ", "").replace("　", "");
+        if (normalized.isEmpty()) {
+            office.remove("kana");
+        } else {
+            office.put("kana", normalized);
+        }
+    }
+
+    public void normalizeExistingKana(Path path) throws IOException {
+        if (!(mapper.readTree(path.toFile()) instanceof ArrayNode offices)) {
+            throw new IOException("局名リストが配列ではありません: " + path);
+        }
+        for (JsonNode node : offices) {
+            if (node instanceof ObjectNode office && office.path("kana").isString()) {
+                setKana(office, office.get("kana").asString());
+            }
+        }
+        simplifiedWriter.writeValue(path.toFile(), offices);
     }
 }

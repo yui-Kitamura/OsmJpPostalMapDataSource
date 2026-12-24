@@ -3,6 +3,10 @@ name: Manual Update
 on:
   workflow_dispatch:
     inputs:
+      normalize_office_kana:
+        description: '既存の局名リストの読みだけを更新する（通常取込は行わず、他の指定は無視）'
+        default: false
+        type: boolean
       prefecture:
         description: '都道府県コード（01〜47）または都道府県名（空欄は全国）'
         required: false
@@ -45,6 +49,7 @@ jobs:
         run: mvn -B package
 
       - name: Run Main Method
+        if: ${{ !inputs.normalize_office_kana }}
         env:
           TARGET_PREFECTURE: ${{ inputs.prefecture }}
           UPDATE_BOUNDARY: ${{ inputs.update_boundary }}
@@ -67,6 +72,13 @@ jobs:
         with:
           ref: gh-pages
           path: gh-pages
+
+      - name: Normalize existing office kana
+        if: ${{ inputs.normalize_office_kana }}
+        run: |
+          mkdir -p pages/data
+          cp gh-pages/pages/data/officeList.json pages/data/
+          mvn -B exec:java -Dexec.args="--normalize-office-kana"
 
       - name: Sync generated files
         run: |
