@@ -2,9 +2,11 @@ package pro.eng.yui.oss.osm.jppostaldata;
 
 import pro.eng.yui.oss.osm.jppostaldata.worker.BoundaryDataGenerator;
 import pro.eng.yui.oss.osm.jppostaldata.worker.CityAndSuburbDataGenerator;
+import pro.eng.yui.oss.osm.jppostaldata.worker.OfficeListDataGenerator;
 import pro.eng.yui.oss.osm.jppostaldata.worker.PostalDataGenerator;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -14,7 +16,11 @@ public class Main {
     public static final ZoneId JST = ZoneId.of("Asia/Tokyo");
     public static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("y/MM/dd'T'HH:mm:ss");
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
+        if (args.length == 1 && "--normalize-office-kana".equals(args[0])) {
+            new OfficeListDataGenerator().normalizeExistingKana(Path.of("pages", "data", "officeList.json"));
+            return;
+        }
         System.out.println("定期実行開始: " + FORMATTER.format(ZonedDateTime.now(JST)));
 
         boolean runBoundary = false;
