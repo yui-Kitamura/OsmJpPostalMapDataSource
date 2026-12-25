@@ -92,7 +92,7 @@ public class PostalDataGenerator extends AbstDataGenerator {
         copyStaticResources(outputDir);
     }
 
-    private void copyStaticResources(Path outputDir) throws IOException {
+    public void copyStaticResources(Path outputDir) throws IOException {
         Path indexOutputPath = outputDir.resolve("index.html");
         try (InputStream inputStream = Main.class.getResourceAsStream("/content/index.html")) {
             if (inputStream == null) {
