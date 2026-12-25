@@ -33,7 +33,7 @@ jobs:
 
       - name: Build
         run: mvn -B package
-      - name: Run Main Method
+      - name: Run Main Method (including holiday master update)
         env:
           TARGET_PREFECTURE: ${{ inputs.prefecture }}
         run: mvn compile exec:java -Dexec.args="$TARGET_PREFECTURE"

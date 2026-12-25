@@ -22,6 +22,11 @@ on:
         required: false
         default: false
         type: boolean
+      update_holidays:
+        description: '祝日マスタ（holidays.json）のみを更新する（他の指定は無視）'
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -54,16 +59,21 @@ jobs:
           TARGET_PREFECTURE: ${{ inputs.prefecture }}
           UPDATE_BOUNDARY: ${{ inputs.update_boundary }}
           UPDATE_CITY: ${{ inputs.update_city }}
+          UPDATE_HOLIDAYS: ${{ inputs.update_holidays }}
         run: |
-          ARGS=""
-          if [ "$UPDATE_BOUNDARY" = "true" ]; then
-            ARGS="--boundary"
-          fi
-          if [ "$UPDATE_CITY" = "true" ]; then
-            ARGS="$ARGS --city"
-          fi
-          if [ -n "$TARGET_PREFECTURE" ]; then
-            ARGS="$ARGS $TARGET_PREFECTURE"
+          if [ "$UPDATE_HOLIDAYS" = "true" ]; then
+            ARGS="--holidays-only"
+          else
+            ARGS=""
+            if [ "$UPDATE_BOUNDARY" = "true" ]; then
+              ARGS="--boundary"
+            fi
+            if [ "$UPDATE_CITY" = "true" ]; then
+              ARGS="$ARGS --city"
+            fi
+            if [ -n "$TARGET_PREFECTURE" ]; then
+              ARGS="$ARGS $TARGET_PREFECTURE"
+            fi
           fi
           mvn compile exec:java -Dexec.args="$ARGS"
 
