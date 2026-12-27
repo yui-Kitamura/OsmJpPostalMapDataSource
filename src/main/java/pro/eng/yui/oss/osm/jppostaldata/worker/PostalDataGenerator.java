@@ -13,12 +13,15 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDateTime;
 import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 /**
  * 郵便番号データの JSON を生成するメインのジェネレータークラス
  */
 public class PostalDataGenerator extends AbstDataGenerator {
+
+    private static final DateTimeFormatter LOG_FORMATTER = DateTimeFormatter.ofPattern("y/MM/dd'T'HH:mm:ss.SSS");
 
     /**
      * 指定された都道府県（または全県）のデータを生成し、JSONファイルとして出力する
@@ -190,26 +193,30 @@ public class PostalDataGenerator extends AbstDataGenerator {
                     String subName = subNode.get("name").asText();
                     String subKana = subNode.has("kana") ? subNode.get("kana").asText() : "";
                     try {
+                        System.out.println(LOG_FORMATTER.format(ZonedDateTime.now(Main.JST)) + " " +
+                                subName + " 処理開始");
                         PrefectureDataJsonGenerator.Result result =
                                 generator.generate(prefCode, subCode, adminLevel, subName, subKana);
-                        System.out.println(Main.FORMATTER.format(ZonedDateTime.now(Main.JST)) + " " +
+                        System.out.println(LOG_FORMATTER.format(ZonedDateTime.now(Main.JST)) + " " +
                                 subName + " 処理完了。件数: " + result.getDataSize());
                         resultSet.add(result);
                     } catch (IOException | IllegalStateException ioe) {
-                        System.err.println(Main.FORMATTER.format(ZonedDateTime.now(Main.JST)) + " " +
+                        System.err.println(LOG_FORMATTER.format(ZonedDateTime.now(Main.JST)) + " " +
                                 subName + " 処理失敗:" + ioe.getMessage());
                     }
                 }
             } else {
                 // サブエリア設定がない場合
                 try {
+                    System.out.println(LOG_FORMATTER.format(ZonedDateTime.now(Main.JST)) + " " +
+                            prefName + " 処理開始");
                     PrefectureDataJsonGenerator.Result result =
                             generator.generate(prefCode, prefName, prefKana);
-                    System.out.println(Main.FORMATTER.format(ZonedDateTime.now(Main.JST)) + " " +
+                    System.out.println(LOG_FORMATTER.format(ZonedDateTime.now(Main.JST)) + " " +
                             prefName + " 処理完了。件数: " + result.getDataSize());
                     resultSet.add(result);
                 } catch (IOException | IllegalStateException ioe) {
-                    System.err.println(Main.FORMATTER.format(ZonedDateTime.now(Main.JST)) + " " +
+                    System.err.println(LOG_FORMATTER.format(ZonedDateTime.now(Main.JST)) + " " +
                             prefName + " 処理失敗:" + ioe.getMessage());
                 }
             }
