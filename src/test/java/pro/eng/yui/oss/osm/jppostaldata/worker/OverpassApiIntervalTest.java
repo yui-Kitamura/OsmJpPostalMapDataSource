@@ -83,7 +83,7 @@ class OverpassApiIntervalTest {
     }
 
     @Test
-    void propagatesInterruptionFromWait() {
+    void propagatesInterruptionFromWait() throws InterruptedException {
         OverpassApiInterval interval = OverpassApiInterval.forTesting(1, seconds -> {
             throw new InterruptedException();
         });
