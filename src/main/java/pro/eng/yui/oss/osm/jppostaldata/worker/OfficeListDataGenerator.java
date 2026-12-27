@@ -74,7 +74,12 @@ public class OfficeListDataGenerator extends AbstDataGenerator {
                         if (name != null && !name.isEmpty()) {
                             ObjectNode office = mapper.createObjectNode();
                             office.put("name", name);
-                            setKana(office, kana);
+                            if (kana != null) {
+                                String normalized = kana.replace(" ", "").replace("　", "");
+                                if (!normalized.isEmpty()) {
+                                    office.put("kana", normalized);
+                                }
+                            }
                             office.put("is_in", resultTimestampCode);
                             office.put("poiType", poi.getType());
                             office.put("poiId", poi.getId());
@@ -86,25 +91,4 @@ public class OfficeListDataGenerator extends AbstDataGenerator {
         }
     }
 
-    private static void setKana(ObjectNode office, String kana) {
-        if (kana == null) return;
-        String normalized = kana.replace(" ", "").replace("　", "");
-        if (normalized.isEmpty()) {
-            office.remove("kana");
-        } else {
-            office.put("kana", normalized);
-        }
-    }
-
-    public void normalizeExistingKana(Path path) throws IOException {
-        if (!(mapper.readTree(path.toFile()) instanceof ArrayNode offices)) {
-            throw new IOException("局名リストが配列ではありません: " + path);
-        }
-        for (JsonNode node : offices) {
-            if (node instanceof ObjectNode office && office.path("kana").isString()) {
-                setKana(office, office.get("kana").asString());
-            }
-        }
-        simplifiedWriter.writeValue(path.toFile(), offices);
-    }
 }
