@@ -141,6 +141,7 @@ public class PostalDataGenerator extends AbstDataGenerator {
 
     private Set<PrefectureDataJsonGenerator.Result> generatePrefectureDataJson(String targetPrefecture) throws IOException {
         PrefectureDataJsonGenerator generator = new PrefectureDataJsonGenerator();
+        OverpassApiInterval overpassApiInterval = OverpassApiInterval.configured();
         Set<PrefectureDataJsonGenerator.Result> resultSet = new HashSet<>();
         
         JsonNode prefArray = loadPrefJson();
@@ -192,6 +193,7 @@ public class PostalDataGenerator extends AbstDataGenerator {
                     int adminLevel = subNode.get("admin_level").asInt();
                     String subName = subNode.get("name").asText();
                     String subKana = subNode.has("kana") ? subNode.get("kana").asText() : "";
+                    waitForNextRegion(overpassApiInterval);
                     try {
                         System.out.println(LOG_FORMATTER.format(ZonedDateTime.now(Main.JST)) + " " +
                                 subName + " 処理開始");
@@ -207,6 +209,7 @@ public class PostalDataGenerator extends AbstDataGenerator {
                 }
             } else {
                 // サブエリア設定がない場合
+                waitForNextRegion(overpassApiInterval);
                 try {
                     System.out.println(LOG_FORMATTER.format(ZonedDateTime.now(Main.JST)) + " " +
                             prefName + " 処理開始");
@@ -227,6 +230,15 @@ public class PostalDataGenerator extends AbstDataGenerator {
         }
 
         return resultSet;
+    }
+
+    private void waitForNextRegion(OverpassApiInterval interval) throws IOException {
+        try {
+            interval.waitBeforeNextRegion();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException("次の地域の処理開始が中断されました", e);
+        }
     }
     
     private List<PrefectureDataJsonGenerator.ResultTimestamp> loadExistPrefTimestamp(){
