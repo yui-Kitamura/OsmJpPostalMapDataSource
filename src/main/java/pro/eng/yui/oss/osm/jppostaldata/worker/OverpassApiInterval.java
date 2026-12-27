@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit;
 final class OverpassApiInterval {
 
     private static final String PROPERTY_NAME = "OVERPASS_API_INTERVAL";
-    private static final long DEFAULT_INTERVAL_SECONDS = 5;
+    private static final long DEFAULT_INTERVAL_SECONDS = 15;
 
     private final long intervalSeconds;
     private final Sleeper sleeper;

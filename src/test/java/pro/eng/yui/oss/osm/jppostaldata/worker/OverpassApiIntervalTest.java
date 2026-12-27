@@ -35,7 +35,7 @@ class OverpassApiIntervalTest {
     }
 
     @Test
-    void configuredValueDefaultsToFiveSeconds() throws IOException, InterruptedException {
+    void configuredValueDefaultsToFifteenSeconds() throws IOException, InterruptedException {
         String oldValue = System.getProperty("OVERPASS_API_INTERVAL");
         System.clearProperty("OVERPASS_API_INTERVAL");
         try {
@@ -45,7 +45,7 @@ class OverpassApiIntervalTest {
             interval.waitBeforeNextRegion();
             interval.waitBeforeNextRegion();
 
-            assertEquals(List.of(5L), waits);
+            assertEquals(List.of(15L), waits);
         } finally {
             if (oldValue == null) {
                 System.clearProperty("OVERPASS_API_INTERVAL");
