@@ -3,11 +3,17 @@ run-name: "Scheduled Execution [UTC cron: ${{ github.event.schedule }}]"
 
 on:
   schedule:
-#  - cron: '27 0,4,9,13 * * *'
-    - cron: '27 0 * * *'
-    - cron: '27 4 * * *'
+    - cron: '27 1 * * *'
+    - cron: '27 3 * * *'
+    - cron: '27 5 * * *'
+    - cron: '27 7 * * *'
     - cron: '27 9 * * *'
+    - cron: '27 11 * * *'
     - cron: '27 13 * * *'
+    - cron: '27 15 * * *'
+    - cron: '27 18 * * *'
+    - cron: '27 21 * * *'
+    - cron: '27 23 * * *'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -21,7 +27,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7.0.0
       - name: Set up JDK 21
